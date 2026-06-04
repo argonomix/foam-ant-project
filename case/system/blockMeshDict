@@ -1,0 +1,85 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Scale factor: vertices are defined in meters.
+convertToMeters 1;
+
+// Vertices of the virtual wind tunnel
+// Bounding box size: X [-0.1 to 0.2] (length 0.3m), Y [-0.1 to 0.1] (width 0.2m), Z [-0.1 to 0.1] (height 0.2m)
+vertices
+(
+    (-0.1 -0.1 -0.1) // 0
+    ( 0.2 -0.1 -0.1) // 1
+    ( 0.2  0.1 -0.1) // 2
+    (-0.1  0.1 -0.1) // 3
+    (-0.1 -0.1  0.1) // 4
+    ( 0.2 -0.1  0.1) // 5
+    ( 0.2  0.1  0.1) // 6
+    (-0.1  0.1  0.1) // 7
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (30 20 20) simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    inlet
+    {
+        type            patch;
+        faces
+        (
+            (0 4 7 3)
+        );
+    }
+    outlet
+    {
+        type            patch;
+        faces
+        (
+            (1 2 6 5)
+        );
+    }
+    sides
+    {
+        type            symmetry;
+        faces
+        (
+            (0 1 5 4) // Bottom/South boundary (y = -0.1)
+            (3 7 6 2) // Top/North boundary (y = 0.1)
+        );
+    }
+    atmosphere
+    {
+        type            patch;
+        faces
+        (
+            (0 3 2 1) // Ground/Floor (z = -0.1)
+            (4 5 6 7) // Sky/Ceiling (z = 0.1)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

@@ -1,0 +1,141 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#includeEtc "caseDicts/mesh/generation/snappyHexMeshDict.cfg"
+
+castellatedMesh true;
+snap            true;
+addLayers       true;
+
+geometry
+{
+    // The user's ant geometry STL file (should be placed in constant/triSurface/ant.stl)
+    ant.stl
+    {
+        type            triSurfaceMesh;
+        name            ant;
+    }
+
+    // Optional refinement box for the wake region behind the ant
+    refinementBox
+    {
+        type            searchableBox;
+        min             (-0.02 -0.03 -0.03);
+        max             ( 0.15  0.03  0.03);
+    }
+};
+
+castellatedMeshControls
+{
+    maxLocalCells       1000000;
+    maxGlobalCells      2000000;
+    minRefinementCells  100;
+    nCellsBetweenLevels 3;
+
+    features
+    (
+    );
+
+    refinementSurfaces
+    {
+        ant
+        {
+            // Level (min max) refinement for the ant surface
+            level           (4 5);
+            patchInfo
+            {
+                type            wall;
+            }
+        }
+    }
+
+    resolveFeatureAngle 30;
+
+    refinementRegions
+    {
+        refinementBox
+        {
+            mode            inside;
+            levels          ((1.0 3)); // Refine the wake area
+        }
+    }
+
+    // Important: Points MUST lie inside the fluid region (outside the ant geometry)
+    // Using a point upstream close to the inlet
+    locationInMesh      (-0.05 0.0 0.0);
+
+    allowFreeStandingZoneFaces false;
+}
+
+snapControls
+{
+    nSolveIter          30;
+    nSmoothPatch        3;
+    tolerance           2.0;
+    nFeatureSnapIter    10;
+    implicitFeatureSnap false;
+    explicitFeatureSnap true;
+    multiRegionFeatureSnap false;
+}
+
+addLayersControls
+{
+    relativeSizes       true;
+    layers
+    {
+        "ant.*"
+        {
+            nSurfaceLayers  3;
+        }
+    }
+    expansionRatio      1.2;
+    finalLayerThickness 0.3;
+    minThickness        0.1;
+    nGrow               0;
+    
+    // Advanced mesh quality settings during layer addition
+    featureAngle        60;
+    slipFeatureAngle    30;
+    nDepthIter          5;
+    nRelaxIter          5;
+}
+
+meshQualityControls
+{
+    #includeEtc "caseDicts/mesh/generation/meshQualityDict.cfg"
+    
+    // Custom overrides to make meshing stable on complex biological shapes
+    maxNonOrtho         75;
+    maxBoundarySkewness 20;
+    maxInternalSkewness 4;
+    maxConcave          80;
+    minFlatness         0.5;
+    minVol              1e-13;
+    minArea             -1;
+    minTwist            0.02;
+    minDeterminant      0.001;
+    minFaceWeight       0.02;
+    minVolRatio         0.01;
+}
+
+writeFlags
+(
+    scalarLevels
+);
+
+mergeTolerance 1e-6;
+
+// ************************************************************************* //

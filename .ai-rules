@@ -1,0 +1,54 @@
+# Antigravity IDE / AI Agent Rules for Gliding Ant CFD Simulation Project
+
+This project contains the OpenFOAM CFD simulation setup to analyze the aerodynamic characteristics of gliding ants. 
+As an AI agent, you must strictly follow these rules and guidelines when interacting with this repository.
+
+---
+
+## 1. Project Overview & Tech Stack
+- **Objective**: Generate meshes from 3D ant geometries (STL), perform steady-state incompressible CFD simulations using `simpleFoam`, and compute aerodynamic coefficients (CL, CD, Lift-to-Drag ratio).
+- **Environment**: OpenFOAM v2312 running inside Docker / Docker Compose (`opencfd/openfoam-default:2312`).
+- **Command Management**: All simulation tasks must be invoked via the host's [Makefile](Makefile).
+- **Geometry Processing**: Blender Python API ([scripts/auto_cleanup.py](scripts/auto_cleanup.py)) for automatic STL hollowing and decimation.
+
+---
+
+## 2. Command Execution Guidelines
+- Never run raw `docker`, `docker-compose`, or `simpleFoam` commands directly on the host or inside the container unless wrapped in the [Makefile](Makefile). Use the following abstractions:
+  - `make build`: Build the Docker image.
+  - `make mesh`: Generate background and surface meshes (`blockMesh` & `snappyHexMesh`).
+  - `make run`: Execute the CFD simulation (`simpleFoam`).
+  - `make clean`: Clean up transient result folders, generated meshes, and logs.
+  - `make shell`: Access the container's interactive shell.
+  - `make clean-geom`: Clean up and scale raw STL geometry using the Blender Python script.
+
+---
+
+## 3. Geometry (STL) Handling Rules
+- **Mandatory Preprocessing**:
+  - Raw 3D scans (`ant_raw.stl`) **MUST** be preprocessed before running `snappyHexMesh`. Use `make clean-geom` to remove internal organs/voids, reduce polygon count (target: 50,000–200,000 faces), center the origin, and scale to meters.
+- **Scale (Units) Verification**:
+  - OpenFOAM calculates in meters. Verify that the geometry has been scaled down by $1/1000$ (mm to m).
+  - Before meshing, verify the STL geometry in the container using `surfaceCheck`:
+    ```bash
+    make shell
+    surfaceCheck constant/triSurface/ant.stl
+    ```
+  - Ensure the `Bounding box` output in the log indicates dimensions in meters (e.g., around `0.01` for a 10mm ant).
+
+---
+
+## 4. Simulation & Parameter Consistency
+- **Aerodynamic Coefficients Reference Values**:
+  - When modifying `functions` (forces) in [case/system/controlDict](case/system/controlDict), ensure that the reference values (`magUInf`, `lRef`, `Aref`) match the actual physical parameters of the simulated ant.
+- **Respect Architecture Decisions**:
+  - Always review existing ADRs in the `decisions/` directory before proposing changes to solvers, boundary conditions, turbulence models, or grid resolution.
+  - Document any major architectural updates by creating a new ADR file (e.g., `decisions/0004-xxx.md`).
+
+---
+
+## 5. Agent Behavioral Standards
+- **Maintain Comments**: Preserve all unrelated comments and docstrings in dictionary or code files when editing.
+- **Log Verification**: After executing meshing or solver commands, always check log files (`log.blockMesh`, `log.snappyHexMesh`, `log.simpleFoam`) to ensure they completed without errors.
+- **Result Summarization**: Report key force coefficients ($C_L$, $C_D$, $C_L/C_D$ ratio) in your final response when a simulation run is completed.
+- **Portability & Pathing**: Avoid using environment-specific or host-specific absolute paths (e.g. user home directories like `/home/username` or WSL distro paths like `\\wsl.localhost\Ubuntu`) in repository files (documentation, comments, configurations, scripts). Always use relative paths or generic placeholders (e.g. `<username>`, `<distro-name>`, `<project-dir>`) and instruct the user on how to substitute them.

@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  openfoam:
+    image: foam-ant-simulation:v2312
+    build:
+      context: .
+      dockerfile: docker/OpenFOAM/Dockerfile
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    volumes:
+      # Map the case folder to the workspace in the container
+      - ./case:/workspace
+    working_dir: /workspace
+    security_opt:
+      - label:disable
+    tty: true
+    stdin_open: true

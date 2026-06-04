@@ -1,0 +1,50 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      meshQualityDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Maximum non-orthogonality allowed. Above this, face will not be snapped.
+maxNonOrtho     70;
+
+// Maximum boundary face skewness.
+maxBoundarySkewness 20;
+
+// Maximum internal face skewness.
+maxInternalSkewness 4;
+
+// Maximum concave angles allowed.
+maxConcave      80;
+
+// Minimum flatness (ratio of projection area to actual area).
+minFlatness     0.5;
+
+// Minimum cell volume.
+minVol          1e-13;
+
+// Minimum face area.
+minArea         -1;
+
+// Minimum face twist.
+minTwist        0.02;
+
+// Minimum face determinant.
+minDeterminant  0.001;
+
+// Minimum face weight (interpolation weight).
+minFaceWeight   0.02;
+
+// Minimum volume ratio of neighbouring cells.
+minVolRatio     0.01;
+
+// ************************************************************************* //
